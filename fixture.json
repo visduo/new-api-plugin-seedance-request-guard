@@ -1,0 +1,869 @@
+{
+  "cases": [
+    {
+      "name": "2.5 4k passes",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "doubao-seedance-2-5-260628",
+            "resolution": "4k",
+            "duration": 5,
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "flash rejects 4k",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-flash-261115",
+          "upstreamModel": "doubao-seedance-2-5-flash-261115",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "doubao-seedance-2-5-flash-261115",
+            "resolution": "4k",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "resolution \"4k\" is not supported; allowed: 480p, 720p",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1,
+            "category": "seedance.resolution.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duration below four",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "duration": 3,
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.duration.invalid",
+        "message": "duration must be -1 or an integer between 4 and 30, got 3",
+        "findings": [
+          {
+            "rule": "seedance.duration.invalid",
+            "path": "duration",
+            "count": 1,
+            "category": "seedance.duration.invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duration above model maximum",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-260128",
+          "upstreamModel": "doubao-seedance-2-0-260128",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "duration": 16,
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.duration.invalid",
+        "message": "duration must be -1 or an integer between 4 and 15, got 16",
+        "findings": [
+          {
+            "rule": "seedance.duration.invalid",
+            "path": "duration",
+            "count": 1,
+            "category": "seedance.duration.invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unsupported ratio",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "ratio": "2:1",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.ratio.unsupported",
+        "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4",
+        "findings": [
+          {
+            "rule": "seedance.ratio.unsupported",
+            "path": "ratio",
+            "count": 1,
+            "category": "seedance.ratio.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "frame and video conflict",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "image_url",
+                "role": "first_frame",
+                "image_url": {
+                  "url": "https://cdn.example.com/a.png"
+                }
+              },
+              {
+                "type": "video_url",
+                "video_url": {
+                  "url": "https://cdn.example.com/b.mp4"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.frame.video_conflict",
+        "message": "frame references cannot be combined with reference videos",
+        "findings": [
+          {
+            "rule": "seedance.frame.video_conflict",
+            "path": "content",
+            "count": 1,
+            "category": "seedance.frame.video_conflict"
+          }
+        ]
+      }
+    },
+    {
+      "name": "draft task needs 2.5",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-260128",
+          "upstreamModel": "doubao-seedance-2-0-260128",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "draft_task",
+                "draft_task": {
+                  "id": "task-1"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.draft_task.unsupported",
+        "message": "draft_task is not supported by doubao-seedance-2-0-260128",
+        "findings": [
+          {
+            "rule": "seedance.draft_task.unsupported",
+            "path": "content[1]",
+            "count": 1,
+            "category": "seedance.draft_task.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "data image rejected",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,AAAA"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.media.url_invalid",
+        "message": "content[1] is an inline data: image; Seedance reference images must be URLs",
+        "findings": [
+          {
+            "rule": "seedance.media.url_invalid",
+            "path": "content[1]",
+            "count": 1,
+            "category": "seedance.media.url_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "edit requires video and adaptive",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "ratio": "16:9",
+            "omni_reference_task_type": "edit",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.ratio.unsupported",
+        "message": "ratio \"16:9\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4",
+        "findings": [
+          {
+            "rule": "seedance.ratio.unsupported",
+            "path": "ratio",
+            "count": 1,
+            "category": "seedance.ratio.unsupported"
+          },
+          {
+            "rule": "seedance.edit.invalid",
+            "path": "duration",
+            "count": 1,
+            "category": "seedance.edit.invalid"
+          },
+          {
+            "rule": "seedance.edit.invalid",
+            "path": "ratio",
+            "count": 1,
+            "category": "seedance.edit.invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "observe mode continues",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-flash-261115",
+          "upstreamModel": "doubao-seedance-2-5-flash-261115",
+          "config": {
+            "enforcement": "observe"
+          }
+        },
+        {
+          "body": {
+            "resolution": "4k",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1,
+            "category": "seedance.resolution.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2.0 fast rejects 1080p",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-fast-260128",
+          "upstreamModel": "doubao-seedance-2-0-fast-260128",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "resolution": "1080p",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "resolution \"1080p\" is not supported; allowed: 480p, 720p",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1,
+            "category": "seedance.resolution.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2.5 flash rejects 4k",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-flash-261115",
+          "upstreamModel": "doubao-seedance-2-5-flash-261115",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "resolution": "4k",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "resolution \"4k\" is not supported; allowed: 480p, 720p",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1,
+            "category": "seedance.resolution.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom resolution list allows 1080p on fast",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-fast-260128",
+          "upstreamModel": "doubao-seedance-2-0-fast-260128",
+          "config": {
+            "enforcement": "reject",
+            "seedance2FastResolutions": [
+              "480p",
+              "720p",
+              "1080p"
+            ]
+          }
+        },
+        {
+          "body": {
+            "resolution": "1080p",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "resolution check can be disabled",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-flash-261115",
+          "upstreamModel": "doubao-seedance-2-5-flash-261115",
+          "config": {
+            "enforcement": "reject",
+            "resolutionCheck": false
+          }
+        },
+        {
+          "body": {
+            "resolution": "4k",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "parameter check can be disabled",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject",
+            "parameterCheck": false
+          }
+        },
+        {
+          "body": {
+            "duration": 3,
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "reference check can be disabled",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject",
+            "referenceCheck": false
+          }
+        },
+        {
+          "body": {
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,AAAA"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "other seedance model passes",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-1-0-pro-250528",
+          "upstreamModel": "doubao-seedance-1-0-pro-250528",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "resolution": "4k",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "image without text is rejected",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://cdn.example.com/a.png"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.prompt.empty",
+        "message": "content must contain at least one non-empty text item",
+        "findings": [
+          {
+            "rule": "seedance.prompt.empty",
+            "path": "content",
+            "count": 1,
+            "category": "seedance.prompt.empty"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown resolution 2k is rejected",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "resolution": "2k",
+            "duration": 5,
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "resolution \"2k\" is not supported; allowed: 480p, 720p, 1080p, 4k",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1,
+            "category": "seedance.resolution.unsupported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown size value is rejected",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "size": "abc",
+            "duration": 5,
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.size.invalid",
+        "message": "size \"abc\" is not a valid width x height value, for example 1280x720",
+        "findings": [
+          {
+            "rule": "seedance.size.invalid",
+            "path": "size",
+            "count": 1,
+            "category": "seedance.size.invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid size rejected even with valid resolution",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "resolution": "720p",
+            "size": "abc",
+            "duration": 5,
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.size.invalid",
+        "message": "size \"abc\" is not a valid width x height value, for example 1280x720",
+        "findings": [
+          {
+            "rule": "seedance.size.invalid",
+            "category": "seedance.size.invalid",
+            "path": "size",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "media ref inline image is rejected",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "resolution": "720p",
+            "duration": 5,
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "[media:0]"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.media.url_invalid",
+        "message": "content[1] is an inline data: image; Seedance reference images must be URLs",
+        "findings": [
+          {
+            "rule": "seedance.media.url_invalid",
+            "category": "seedance.media.url_invalid",
+            "path": "content[1]",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ]
+}
