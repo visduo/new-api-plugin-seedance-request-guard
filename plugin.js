@@ -317,12 +317,22 @@ function applyLimits(profile, source) {
     return merged;
 }
 
-// Built-in capabilities, then the global defaults, then the per-model row.
+function intersectResolutions(left, right) {
+    if (!Array.isArray(left) || !left.length) return right.slice();
+    if (!Array.isArray(right) || !right.length) return left.slice();
+    return left.filter(function (value) {
+        return right.includes(value);
+    });
+}
+
+// Built-in capabilities, the global defaults and the per-model row are all
+// constraints: a resolution is allowed only when every level allows it.
 function profileOf(model, config) {
     if (!hasOwn(MODEL_PROFILES, model)) return null;
-    let base = MODEL_PROFILES[model];
+    let base = Object.assign({}, MODEL_PROFILES[model]);
+    base.resolutions = DEFAULT_RESOLUTIONS[model].slice();
     if (config && config.applyGlobalLimits === true) {
-        base = applyLimits(base, {
+        const global = applyLimits(base, {
             resolutions: config.globalResolutions,
             minDuration: config.globalMinDuration,
             maxDuration: config.globalMaxDuration,
@@ -330,11 +340,16 @@ function profileOf(model, config) {
             maxVideos: config.globalMaxVideos,
             maxAudios: config.globalMaxAudios,
         });
+        global.resolutions = intersectResolutions(base.resolutions, global.resolutions);
+        base = global;
     }
     const rows = config && Array.isArray(config.modelLimits) ? config.modelLimits : [];
     for (const row of rows) {
         if (!isObject(row) || trimmed(row.model) !== model) continue;
-        return applyLimits(base, row);
+        const merged = applyLimits(base, row);
+        merged.resolutions = intersectResolutions(base.resolutions, merged.resolutions);
+        if (!merged.resolutions.length) throw new Error("modelLimits: " + model + " has no resolution allowed by both the global and per-model settings");
+        return merged;
     }
     return base;
 }
@@ -960,6 +975,12 @@ export function validateConfig(config) {
             }
         }
         if (!enabledResolutions({ resolutions: text }).length) throw new Error("globalResolutions needs at least one resolution");
+        const globalResolutions = enabledResolutions({ resolutions: text });
+        for (const model of Object.keys(MODEL_PROFILES)) {
+            if (!intersectResolutions(DEFAULT_RESOLUTIONS[model], globalResolutions).length) {
+                throw new Error("globalResolutions: no resolution is allowed for " + model);
+            }
+        }
         if (Number(config.globalMinDuration) > Number(config.globalMaxDuration)) {
             throw new Error("globalMinDuration must not exceed globalMaxDuration");
         }

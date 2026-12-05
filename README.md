@@ -29,10 +29,11 @@ The plugin needs no channel, API key or upstream address. It does not change mod
 
 A model outside this table passes through unchanged. The resolution list, duration range and reference limits are all overridable in **Model limits**.
 
-The table above lists the built-in defaults. The precedence is built-in defaults, then global defaults, then a per-model row.
+The table above lists the built-in defaults. Resolutions are constraints: the effective list is the intersection of the built-in capability, the global resolutions and the per-model row. A level cannot widen what the model itself supports.
 
-- Turn on **Use global defaults** to apply the global resolutions, global minimum and maximum video duration and global reference limits to every model first.
-- A **Model limits** row overrides only the fields it sets; the rest keep the global value or the built-in default.
+- Turn on **Use global defaults** to apply the global minimum and maximum video duration and global reference limits to every model first. The global resolutions only narrow the model capability; they never widen it.
+- A **Model limits** row overrides only the fields it sets; the rest keep the global value or the built-in default, and it cannot widen the built-in capability.
+- Saving fails when the global and per-model resolutions have no intersection.
 - A reference limit of `0` means that reference type is not accepted.
 
 ## Checks
