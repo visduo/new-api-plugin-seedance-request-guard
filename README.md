@@ -18,16 +18,22 @@ The plugin needs no channel, API key or upstream address. It does not change mod
 
 ## Models
 
-| Model | Default resolutions | Resolution setting | Maximum duration | References |
-| --- | --- | --- | --- | --- |
-| `doubao-seedance-2-0-260128` | 480p, 720p, 1080p, 4k | **Seedance 2.0 resolutions** | 15 s | 9 images, 3 videos, 3 audio |
-| `doubao-seedance-2-0-fast-260128` | 480p, 720p | **Seedance 2.0 fast resolutions** | 15 s | 9 images, 3 videos, 3 audio |
-| `doubao-seedance-2-0-mini-260615` | 480p, 720p | **Seedance 2.0 mini resolutions** | 15 s | 9 images, 3 videos, 3 audio |
-| `doubao-seedance-2-5-260628` | 480p, 720p, 1080p, 4k | **Seedance 2.5 resolutions** | 30 s | 30 images, 10 videos, 10 audio |
-| `doubao-seedance-2-5-flash-261115` | 480p, 720p | **Seedance 2.5 flash resolutions** | 30 s | 30 images, 10 videos, 10 audio |
-| `ais-seedance-video-test` | 480p, 720p, 1080p, 4k | **Seedance test resolutions** | 30 s | 30 images, 10 videos, 10 audio |
+| Model | Default resolutions | Default maximum duration | Default references |
+| --- | --- | --- | --- |
+| `doubao-seedance-2-0-260128` | 480p, 720p, 1080p, 4k | 15 s | 9 images, 3 videos, 3 audio |
+| `doubao-seedance-2-0-fast-260128` | 480p, 720p | 15 s | 9 images, 3 videos, 3 audio |
+| `doubao-seedance-2-0-mini-260615` | 480p, 720p | 15 s | 9 images, 3 videos, 3 audio |
+| `doubao-seedance-2-5-260628` | 480p, 720p, 1080p, 4k | 30 s | 30 images, 10 videos, 10 audio |
+| `doubao-seedance-2-5-flash-261115` | 480p, 720p | 30 s | 30 images, 10 videos, 10 audio |
+| `ais-seedance-video-test` | 480p, 720p, 1080p, 4k | 30 s | 30 images, 10 videos, 10 audio |
 
-Every model has its own resolution list, so a fast or flash model can be restricted without touching the full model. A model outside this table passes through unchanged.
+A model outside this table passes through unchanged. The resolution list, duration range and reference limits are all overridable in **Model limits**.
+
+The table above lists the built-in defaults. The precedence is built-in defaults, then global defaults, then a per-model row.
+
+- Turn on **Use global defaults** to apply the global resolutions, global minimum and maximum video duration and global reference limits to every model first.
+- A **Model limits** row overrides only the fields it sets; the rest keep the global value or the built-in default.
+- A reference limit of `0` means that reference type is not accepted.
 
 ## Checks
 
@@ -105,12 +111,14 @@ Leave **Image verifier URL** empty to skip dimension checks. The plugin then val
 | `parameterCheck` | `true` | Structure, prompt, duration, ratio and edit rules |
 | `resolutionCheck` | `true` | Per-model resolution list |
 | `referenceCheck` | `true` | Reference URLs, counts, frames, draft tasks and the image verifier |
-| `seedance2Resolutions` | 480p, 720p, 1080p, 4k | `doubao-seedance-2-0-260128` |
-| `seedance2FastResolutions` | 480p, 720p | `doubao-seedance-2-0-fast-260128` |
-| `seedance2MiniResolutions` | 480p, 720p | `doubao-seedance-2-0-mini-260615` |
-| `seedance25Resolutions` | 480p, 720p, 1080p, 4k | `doubao-seedance-2-5-260628` |
-| `seedance25FlashResolutions` | 480p, 720p | `doubao-seedance-2-5-flash-261115` |
-| `seedanceTestResolutions` | 480p, 720p, 1080p, 4k | `ais-seedance-video-test` |
+| `applyGlobalLimits` | `false` | Apply the global values to every model |
+| `globalResolutions` | 480p, 720p, 1080p, 4k | Global allowed video resolutions |
+| `globalMinDuration` | `4` | Global minimum video duration |
+| `globalMaxDuration` | `30` | Global maximum video duration |
+| `globalMaxImages` | `30` | Global reference image limit |
+| `globalMaxVideos` | `10` | Global reference video limit |
+| `globalMaxAudios` | `10` | Global reference audio limit |
+| `modelLimits` | empty | Per-model resolutions, duration range and reference limits |
 | `imageVerifierUrl` | empty | The verifier `/verify` endpoint |
 | `imageVerifierKey` | empty | Sent as `X-Verify-Key` |
 | `verifierFailClosed` | `true` | Reject when the verifier is unreachable or answers invalid JSON |

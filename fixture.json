@@ -507,10 +507,16 @@
           "upstreamModel": "doubao-seedance-2-0-fast-260128",
           "config": {
             "enforcement": "reject",
-            "seedance2FastResolutions": [
-              "480p",
-              "720p",
-              "1080p"
+            "modelLimits": [
+              {
+                "model": "doubao-seedance-2-0-fast-260128",
+                "minDuration": 4,
+                "maxDuration": 15,
+                "maxImages": 9,
+                "maxVideos": 3,
+                "maxAudios": 3,
+                "resolutions": "480p, 720p, 1080p"
+              }
             ]
           }
         },
@@ -860,6 +866,435 @@
             "rule": "seedance.media.url_invalid",
             "category": "seedance.media.url_invalid",
             "path": "content[1]",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "configured max duration overrides default",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject",
+            "modelLimits": [
+              {
+                "model": "ais-seedance-video-test",
+                "maxDuration": 10,
+                "maxImages": 2,
+                "maxVideos": 1,
+                "maxAudios": 1,
+                "minDuration": 4,
+                "resolutions": "480p, 720p, 1080p, 4k"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 11,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.duration.invalid",
+        "message": "duration must be -1 or an integer between 4 and 10, got 11",
+        "findings": [
+          {
+            "rule": "seedance.duration.invalid",
+            "category": "seedance.duration.invalid",
+            "path": "duration",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "configured max images overrides default",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject",
+            "modelLimits": [
+              {
+                "model": "ais-seedance-video-test",
+                "maxDuration": 30,
+                "maxImages": 1,
+                "maxVideos": 10,
+                "maxAudios": 10,
+                "minDuration": 4,
+                "resolutions": "480p, 720p, 1080p, 4k"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://placehold.co/300x300/png"
+                }
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://placehold.co/400x400/png"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.reference.count",
+        "message": "too many reference images: 2, maximum 1",
+        "findings": [
+          {
+            "rule": "seedance.reference.count",
+            "category": "seedance.reference.count",
+            "path": "image_url",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "configured max videos overrides default",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject",
+            "modelLimits": [
+              {
+                "model": "ais-seedance-video-test",
+                "maxDuration": 30,
+                "maxImages": 30,
+                "maxVideos": 0,
+                "maxAudios": 10,
+                "minDuration": 4,
+                "resolutions": "480p, 720p, 1080p, 4k"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "video_url",
+                "video_url": {
+                  "url": "https://example.com/ref.mp4"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.reference.count",
+        "message": "reference videos are not supported; got 1",
+        "findings": [
+          {
+            "rule": "seedance.reference.count",
+            "category": "seedance.reference.count",
+            "path": "video_url",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "configured min duration is enforced",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject",
+            "modelLimits": [
+              {
+                "model": "ais-seedance-video-test",
+                "minDuration": 6,
+                "maxDuration": 20,
+                "maxImages": 30,
+                "maxVideos": 10,
+                "maxAudios": 10,
+                "resolutions": "720p"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.duration.invalid",
+        "message": "duration must be -1 or an integer between 6 and 20, got 5",
+        "findings": [
+          {
+            "rule": "seedance.duration.invalid",
+            "category": "seedance.duration.invalid",
+            "path": "duration",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "global limits apply to a model without a row",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-260128",
+          "upstreamModel": "doubao-seedance-2-0-260128",
+          "config": {
+            "enforcement": "reject",
+            "applyGlobalLimits": true,
+            "globalResolutions": "720p",
+            "globalMinDuration": 4,
+            "globalMaxDuration": 8,
+            "globalMaxImages": 2,
+            "globalMaxVideos": 1,
+            "globalMaxAudios": 1
+          }
+        },
+        {
+          "body": {
+            "duration": 9,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.duration.invalid",
+        "message": "duration must be -1 or an integer between 4 and 8, got 9",
+        "findings": [
+          {
+            "rule": "seedance.duration.invalid",
+            "category": "seedance.duration.invalid",
+            "path": "duration",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "per-model row overrides global limits",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-260128",
+          "upstreamModel": "doubao-seedance-2-0-260128",
+          "config": {
+            "enforcement": "reject",
+            "applyGlobalLimits": true,
+            "globalResolutions": "720p",
+            "globalMinDuration": 4,
+            "globalMaxDuration": 8,
+            "globalMaxImages": 2,
+            "globalMaxVideos": 1,
+            "globalMaxAudios": 1,
+            "modelLimits": [
+              {
+                "model": "doubao-seedance-2-0-260128",
+                "resolutions": "1080p",
+                "minDuration": 4,
+                "maxDuration": 12,
+                "maxImages": 9,
+                "maxVideos": 3,
+                "maxAudios": 3
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 9,
+            "resolution": "1080p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "global limits reject 480p when only 720p allowed",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject",
+            "applyGlobalLimits": true,
+            "globalResolutions": "720p",
+            "globalMinDuration": 4,
+            "globalMaxDuration": 30,
+            "globalMaxImages": 30,
+            "globalMaxVideos": 10,
+            "globalMaxAudios": 10
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "resolution": "480p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "resolution \"480p\" is not supported; allowed: 720p",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "category": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "configured max audio zero is rejected with singular message",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "ais-seedance-video-test",
+          "upstreamModel": "ais-seedance-video-test",
+          "config": {
+            "enforcement": "reject",
+            "modelLimits": [
+              {
+                "model": "ais-seedance-video-test",
+                "resolutions": "720p",
+                "minDuration": 4,
+                "maxDuration": 30,
+                "maxImages": 30,
+                "maxVideos": 10,
+                "maxAudios": 0
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              },
+              {
+                "type": "audio_url",
+                "audio_url": {
+                  "url": "https://example.com/ref.mp3"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.reference.count",
+        "message": "reference audio is not supported; got 1",
+        "findings": [
+          {
+            "rule": "seedance.reference.count",
+            "category": "seedance.reference.count",
+            "path": "audio_url",
             "count": 1
           }
         ]

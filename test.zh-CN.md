@@ -15,9 +15,9 @@
 
 | 结果 | 数量 |
 | --- | --- |
-| 通过 | 43 |
+| 通过 | 51 |
 | 未通过 | 0 |
-| 合计 | 43 |
+| 合计 | 51 |
 
 ## 结果总表
 
@@ -1716,10 +1716,350 @@
 }
 ```
 
+## 参考图尺寸校验
+
+图片校验服务：`https://echostack-api.6os.net/seedance-image-verifier/verify`。插件通过该服务读取远程图片宽高，再决定放行或拒绝。
+
+| 编号 | 用例 | 预期 | 实际 | 判定 |
+| --- | --- | --- | --- | --- |
+| R01 | 参考图宽度 272px | content[1]: width 272 is below the minimum 300 | content[1]: width 272 is below the minimum 300 | 通过 |
+| R02 | 参考图宽高比 3.00 | content[1]: aspect ratio 3.000 is above the maximum 2.50 | content[1]: aspect ratio 3.000 is above the maximum 2.50 | 通过 |
+| R03 | 参考图宽高比 0.33 | content[1]: aspect ratio 0.333 is below the minimum 0.39 | content[1]: aspect ratio 0.333 is below the minimum 0.39 | 通过 |
+| R04 | 参考图不是图片 | content[1]: unsupported image format | content[1]: unsupported image format | 通过 |
+| R05 | 参考图不可访问 | content[1]: image returned HTTP 404 | content[1]: image returned HTTP 404 | 通过 |
+| R06 | 首帧宽度 272px | content[1]: width 272 is below the minimum 300 | content[1]: width 272 is below the minimum 300 | 通过 |
+| R07 | 参考图 300x300 边界 | 放行 | 创建任务 | 通过 |
+| R08 | 参考图 4000x4000 边界 | 放行 | 创建任务 | 通过 |
+
+### R01 参考图宽度 272px
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png`
+- 预期：拒绝，`content[1]: width 272 is below the minimum 300`
+- 错误码：`seedance.media.dimension`
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: width 272 is below the minimum 300 (code: seedance.media.dimension)"
+  }
+}
+```
+
+### R02 参考图宽高比 3.00
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://placehold.co/3000x1000/png`
+- 预期：拒绝，`content[1]: aspect ratio 3.000 is above the maximum 2.50`
+- 错误码：`seedance.media.aspect_ratio`
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/3000x1000/png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: aspect ratio 3.000 is above the maximum 2.50 (code: seedance.media.aspect_ratio)"
+  }
+}
+```
+
+### R03 参考图宽高比 0.33
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://placehold.co/1000x3000/png`
+- 预期：拒绝，`content[1]: aspect ratio 0.333 is below the minimum 0.39`
+- 错误码：`seedance.media.aspect_ratio`
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/1000x3000/png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: aspect ratio 0.333 is below the minimum 0.39 (code: seedance.media.aspect_ratio)"
+  }
+}
+```
+
+### R04 参考图不是图片
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://dummyimage.com/6000x6000/000/fff.png`
+- 预期：拒绝，`content[1]: unsupported image format`
+- 错误码：`seedance.media.type`
+- 说明：该 URL 返回 HTML 文本而不是图片，因此 image.type 是正确结论。
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://dummyimage.com/6000x6000/000/fff.png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: unsupported image format (code: seedance.media.type)"
+  }
+}
+```
+
+### R05 参考图不可访问
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://example.com/definitely-not-an-image-404.png`
+- 预期：拒绝，`content[1]: image returned HTTP 404`
+- 错误码：`seedance.media.unreachable`
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://example.com/definitely-not-an-image-404.png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: image returned HTTP 404 (code: seedance.media.unreachable)"
+  }
+}
+```
+
+### R06 首帧宽度 272px
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png`
+- 预期：拒绝，`content[1]: width 272 is below the minimum 300`
+- 错误码：`seedance.media.dimension`
+- 说明：首帧图片与普通参考图使用同一套尺寸校验。
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png"
+      },
+      "role": "first_frame"
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: width 272 is below the minimum 300 (code: seedance.media.dimension)"
+  }
+}
+```
+
+### R07 参考图 300x300 边界
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://placehold.co/300x300/png`
+- 预期：放行，创建任务
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/300x300/png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "id": "task_QPmJfQfxvISSJp7JcDt6gX7cUJD8npIe"
+}
+```
+
+### R08 参考图 4000x4000 边界
+
+- 端点：`POST /api/v3/contents/generations/tasks`
+- 图片：`https://placehold.co/4000x4000/png`
+- 预期：放行，创建任务
+
+请求体：
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/4000x4000/png"
+      }
+    }
+  ]
+}
+```
+
+响应体：
+
+```json
+{
+  "id": "task_QPmJfQfxvISSJp7JcDt6gX7cUJD8npIe"
+}
+```
+
+
 ## 结论
 
 - `ais-seedance-video-test` 的 `480p` 在原生任务、OpenAI Video、OpenAI Responses 三个端点都被拦截。
 - 分辨率、size、时长、比例、提示词、参考素材、首尾帧、draft_task 和图片尺寸校验均返回具体说明。
 - 图片错误消息使用真实 JSON 路径，例如 `content[1]: width 272 is below the minimum 300`。
+- 参考图尺寸校验已启用并验证：272px 宽度不足、宽高比 3.00 和 0.33 超限、非图片、404 不可访问、首帧宽度不足均被拒绝；300x300 和 4000x4000 边界图正常放行。
 - `content` 非数组和 `callback_url` 由上游任务插件先拒绝，Guard 规则存在但当前顺序下不返回 Guard 错误码。
 - 合法请求会创建真实任务，报告中保留任务 ID。

@@ -1,10 +1,10 @@
 const MODEL_PROFILES = {
-    "doubao-seedance-2-0-260128": { name: "doubao-seedance-2-0-260128", maxDuration: 15, images: 9, videos: 3, audios: 3 },
-    "doubao-seedance-2-0-fast-260128": { name: "doubao-seedance-2-0-fast-260128", maxDuration: 15, images: 9, videos: 3, audios: 3 },
-    "doubao-seedance-2-0-mini-260615": { name: "doubao-seedance-2-0-mini-260615", maxDuration: 15, images: 9, videos: 3, audios: 3 },
-    "doubao-seedance-2-5-260628": { name: "doubao-seedance-2-5-260628", maxDuration: 30, images: 30, videos: 10, audios: 10, draftTask: true },
-    "doubao-seedance-2-5-flash-261115": { name: "doubao-seedance-2-5-flash-261115", maxDuration: 30, images: 30, videos: 10, audios: 10 },
-    "ais-seedance-video-test": { name: "ais-seedance-video-test", maxDuration: 30, images: 30, videos: 10, audios: 10 },
+    "doubao-seedance-2-0-260128": { name: "doubao-seedance-2-0-260128", minDuration: 4, maxDuration: 15, images: 9, videos: 3, audios: 3 },
+    "doubao-seedance-2-0-fast-260128": { name: "doubao-seedance-2-0-fast-260128", minDuration: 4, maxDuration: 15, images: 9, videos: 3, audios: 3 },
+    "doubao-seedance-2-0-mini-260615": { name: "doubao-seedance-2-0-mini-260615", minDuration: 4, maxDuration: 15, images: 9, videos: 3, audios: 3 },
+    "doubao-seedance-2-5-260628": { name: "doubao-seedance-2-5-260628", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10, draftTask: true },
+    "doubao-seedance-2-5-flash-261115": { name: "doubao-seedance-2-5-flash-261115", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
+    "ais-seedance-video-test": { name: "ais-seedance-video-test", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
 };
 const RESOLUTIONS = ["480p", "720p", "1080p", "4k"];
 const RATIOS = ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4"];
@@ -20,14 +20,6 @@ const DEFAULT_RESOLUTIONS = {
     "doubao-seedance-2-5-260628": ["480p", "720p", "1080p", "4k"],
     "doubao-seedance-2-5-flash-261115": ["480p", "720p"],
     "ais-seedance-video-test": ["480p", "720p", "1080p", "4k"],
-};
-const MODEL_RESOLUTION_FIELDS = {
-    "doubao-seedance-2-0-260128": "seedance2Resolutions",
-    "doubao-seedance-2-0-fast-260128": "seedance2FastResolutions",
-    "doubao-seedance-2-0-mini-260615": "seedance2MiniResolutions",
-    "doubao-seedance-2-5-260628": "seedance25Resolutions",
-    "doubao-seedance-2-5-flash-261115": "seedance25FlashResolutions",
-    "ais-seedance-video-test": "seedanceTestResolutions",
 };
 
 export const meta = {
@@ -85,71 +77,151 @@ export const meta = {
                 },
                 default: true,
             },
-            seedance2Resolutions: {
-                type: "array",
-                title: { en: "Seedance 2.0 resolutions", zh: "Seedance 2.0 分辨率" },
+            applyGlobalLimits: {
+                type: "boolean",
+                title: { en: "Use global defaults", zh: "使用全局默认值" },
                 description: {
-                    en: "Resolutions allowed for doubao-seedance-2-0-260128",
-                    zh: "doubao-seedance-2-0-260128 允许的分辨率",
+                    en: "Apply the global values below to every model before any per-model row overrides them",
+                    zh: "先对所有模型套用下面的全局值，再由单个模型行覆盖",
                 },
-                items: { type: "string", title: { en: "Resolution", zh: "分辨率" }, enum: RESOLUTIONS },
-                default: ["480p", "720p", "1080p", "4k"],
-                uniqueItems: true,
+                default: false,
             },
-            seedance2FastResolutions: {
-                type: "array",
-                title: { en: "Seedance 2.0 fast resolutions", zh: "Seedance 2.0 fast 分辨率" },
+            globalResolutions: {
+                type: "string",
+                title: { en: "Global video resolutions", zh: "全局视频分辨率" },
                 description: {
-                    en: "Resolutions allowed for doubao-seedance-2-0-fast-260128",
-                    zh: "doubao-seedance-2-0-fast-260128 允许的分辨率",
+                    en: "Comma-separated, any of 480p, 720p, 1080p, 4k",
+                    zh: "用逗号分隔，可选 480p、720p、1080p、4k",
                 },
-                items: { type: "string", title: { en: "Resolution", zh: "分辨率" }, enum: RESOLUTIONS },
-                default: ["480p", "720p"],
-                uniqueItems: true,
+                maxLength: 128,
+                default: "480p, 720p, 1080p, 4k",
+                visibleWhen: { applyGlobalLimits: true },
             },
-            seedance2MiniResolutions: {
-                type: "array",
-                title: { en: "Seedance 2.0 mini resolutions", zh: "Seedance 2.0 mini 分辨率" },
-                description: {
-                    en: "Resolutions allowed for doubao-seedance-2-0-mini-260615",
-                    zh: "doubao-seedance-2-0-mini-260615 允许的分辨率",
-                },
-                items: { type: "string", title: { en: "Resolution", zh: "分辨率" }, enum: RESOLUTIONS },
-                default: ["480p", "720p"],
-                uniqueItems: true,
+            globalMinDuration: {
+                type: "integer",
+                title: { en: "Global minimum video duration", zh: "全局视频最小时长" },
+                description: { en: "Shortest generated video in seconds", zh: "生成视频的最短秒数" },
+                unit: "second",
+                minimum: 1,
+                maximum: 3600,
+                default: 4,
+                visibleWhen: { applyGlobalLimits: true },
             },
-            seedance25Resolutions: {
-                type: "array",
-                title: { en: "Seedance 2.5 resolutions", zh: "Seedance 2.5 分辨率" },
-                description: {
-                    en: "Resolutions allowed for doubao-seedance-2-5-260628",
-                    zh: "doubao-seedance-2-5-260628 允许的分辨率",
-                },
-                items: { type: "string", title: { en: "Resolution", zh: "分辨率" }, enum: RESOLUTIONS },
-                default: ["480p", "720p", "1080p", "4k"],
-                uniqueItems: true,
+            globalMaxDuration: {
+                type: "integer",
+                title: { en: "Global maximum video duration", zh: "全局视频最大时长" },
+                description: { en: "Longest generated video in seconds", zh: "生成视频的最长秒数" },
+                unit: "second",
+                minimum: 1,
+                maximum: 3600,
+                default: 30,
+                visibleWhen: { applyGlobalLimits: true },
             },
-            seedance25FlashResolutions: {
-                type: "array",
-                title: { en: "Seedance 2.5 flash resolutions", zh: "Seedance 2.5 flash 分辨率" },
+            globalMaxImages: {
+                type: "integer",
+                title: { en: "Global reference image limit", zh: "全局参考图数量上限" },
                 description: {
-                    en: "Resolutions allowed for doubao-seedance-2-5-flash-261115",
-                    zh: "doubao-seedance-2-5-flash-261115 允许的分辨率",
+                    en: "Whole number from 0 to 100; 0 means reference images are not accepted",
+                    zh: "0 到 100 的整数；0 表示不支持参考图",
                 },
-                items: { type: "string", title: { en: "Resolution", zh: "分辨率" }, enum: RESOLUTIONS },
-                default: ["480p", "720p"],
-                uniqueItems: true,
+                default: 30,
+                visibleWhen: { applyGlobalLimits: true },
             },
-            seedanceTestResolutions: {
-                type: "array",
-                title: { en: "Seedance test resolutions", zh: "Seedance test 分辨率" },
+            globalMaxVideos: {
+                type: "integer",
+                title: { en: "Global reference video limit", zh: "全局参考视频数量上限" },
                 description: {
-                    en: "Resolutions allowed for ais-seedance-video-test",
-                    zh: "ais-seedance-video-test 允许的分辨率",
+                    en: "Whole number from 0 to 100; 0 means reference videos are not accepted",
+                    zh: "0 到 100 的整数；0 表示不支持参考视频",
                 },
-                items: { type: "string", title: { en: "Resolution", zh: "分辨率" }, enum: RESOLUTIONS },
-                default: ["480p", "720p", "1080p", "4k"],
-                uniqueItems: true,
+                default: 10,
+                visibleWhen: { applyGlobalLimits: true },
+            },
+            globalMaxAudios: {
+                type: "integer",
+                title: { en: "Global reference audio limit", zh: "全局参考音频数量上限" },
+                description: {
+                    en: "Whole number from 0 to 100; 0 means reference audio is not accepted",
+                    zh: "0 到 100 的整数；0 表示不支持参考音频",
+                },
+                default: 10,
+                visibleWhen: { applyGlobalLimits: true },
+            },
+            modelLimits: {
+                type: "array",
+                title: { en: "Model limits", zh: "模型限制" },
+                description: {
+                    en: "Resolutions, duration range and reference counts per model. A model without a row uses the built-in defaults. A reference limit of 0 means that reference type is not accepted",
+                    zh: "每个模型的分辨率、时长范围和参考素材数量；没有配置行的模型使用内置默认值。参考素材上限为 0 表示不支持该类型",
+                },
+                default: [],
+                maxItems: 6,
+                items: {
+                    type: "object",
+                    title: { en: "Model limit", zh: "模型限制" },
+                    required: ["model", "minDuration", "maxDuration", "maxImages", "maxVideos", "maxAudios"],
+                    properties: {
+                        model: {
+                            type: "string",
+                            title: { en: "Model", zh: "模型" },
+                            maxLength: 128,
+                            description: {
+                                en: "Exactly as listed in the guide",
+                                zh: "名称与文档一致",
+                            },
+                        },
+                        resolutions: {
+                            type: "string",
+                            title: { en: "Allowed video resolutions", zh: "允许的视频分辨率" },
+                            description: {
+                                en: "Comma-separated, any of 480p, 720p, 1080p, 4k. Example: 720p, 1080p",
+                                zh: "用逗号分隔，可选 480p、720p、1080p、4k。例如：720p, 1080p",
+                            },
+                            maxLength: 128,
+                            default: "480p, 720p, 1080p, 4k",
+                        },
+                        minDuration: {
+                            type: "integer",
+                            title: { en: "Minimum video duration", zh: "视频最小时长" },
+                            description: { en: "Shortest generated video in seconds", zh: "生成视频的最短秒数" },
+                            unit: "second",
+                            minimum: 1,
+                            maximum: 3600,
+                        },
+                        maxDuration: {
+                            type: "integer",
+                            title: { en: "Maximum video duration", zh: "视频最大时长" },
+                            description: { en: "Longest generated video in seconds", zh: "生成视频的最长秒数" },
+                            unit: "second",
+                            minimum: 1,
+                            maximum: 3600,
+                        },
+                        maxImages: {
+                            type: "integer",
+                            title: { en: "Reference image limit", zh: "参考图数量上限" },
+                            description: {
+                                en: "Whole number from 0 to 100; 0 means reference images are not accepted",
+                                zh: "0 到 100 的整数；0 表示不支持参考图",
+                            },
+                        },
+                        maxVideos: {
+                            type: "integer",
+                            title: { en: "Reference video limit", zh: "参考视频数量上限" },
+                            description: {
+                                en: "Whole number from 0 to 100; 0 means reference videos are not accepted",
+                                zh: "0 到 100 的整数；0 表示不支持参考视频",
+                            },
+                        },
+                        maxAudios: {
+                            type: "integer",
+                            title: { en: "Reference audio limit", zh: "参考音频数量上限" },
+                            description: {
+                                en: "Whole number from 0 to 100; 0 means reference audio is not accepted",
+                                zh: "0 到 100 的整数；0 表示不支持参考音频",
+                            },
+                        },
+                    },
+                },
             },
             imageVerifierUrl: {
                 type: "string",
@@ -225,17 +297,65 @@ function requestModel(ctx) {
     return trimmed((ctx && (ctx.upstreamModel || ctx.model)) || "");
 }
 
-function profileOf(model) {
-    return hasOwn(MODEL_PROFILES, model) ? MODEL_PROFILES[model] : null;
+function positiveInt(value) {
+    const number = Number(value);
+    return Number.isInteger(number) && number >= 0 ? number : null;
+}
+
+function applyLimits(profile, source) {
+    const merged = Object.assign({}, profile);
+    const resolutions = enabledResolutions(source);
+    if (resolutions.length) merged.resolutions = resolutions;
+    const min = positiveInt(source.minDuration);
+    if (min !== null) merged.minDuration = min;
+    const duration = positiveInt(source.maxDuration);
+    if (duration !== null) merged.maxDuration = duration;
+    for (const field of ["maxImages", "maxVideos", "maxAudios"]) {
+        const value = positiveInt(source[field]);
+        if (value !== null) merged[field === "maxImages" ? "images" : field === "maxVideos" ? "videos" : "audios"] = value;
+    }
+    return merged;
+}
+
+// Built-in capabilities, then the global defaults, then the per-model row.
+function profileOf(model, config) {
+    if (!hasOwn(MODEL_PROFILES, model)) return null;
+    let base = MODEL_PROFILES[model];
+    if (config && config.applyGlobalLimits === true) {
+        base = applyLimits(base, {
+            resolutions: config.globalResolutions,
+            minDuration: config.globalMinDuration,
+            maxDuration: config.globalMaxDuration,
+            maxImages: config.globalMaxImages,
+            maxVideos: config.globalMaxVideos,
+            maxAudios: config.globalMaxAudios,
+        });
+    }
+    const rows = config && Array.isArray(config.modelLimits) ? config.modelLimits : [];
+    for (const row of rows) {
+        if (!isObject(row) || trimmed(row.model) !== model) continue;
+        return applyLimits(base, row);
+    }
+    return base;
 }
 
 function resolutionsOf(config, profile) {
-    const list = config[MODEL_RESOLUTION_FIELDS[profile.name]];
-    return Array.isArray(list) && list.length ? list : DEFAULT_RESOLUTIONS[profile.name];
+    return Array.isArray(profile.resolutions) && profile.resolutions.length ? profile.resolutions : DEFAULT_RESOLUTIONS[profile.name];
+}
+
+function enabledResolutions(row) {
+    const text = trimmed(row && row.resolutions).toLowerCase();
+    if (!text) return [];
+    const enabled = [];
+    for (const value of text.split(",")) {
+        const resolution = trimmed(value).toLowerCase();
+        if (RESOLUTIONS.includes(resolution) && !enabled.includes(resolution)) enabled.push(resolution);
+    }
+    return enabled;
 }
 
 function durationInvalid(profile, duration) {
-    return Number.isNaN(duration) || (duration !== -1 && (duration < 4 || duration > profile.maxDuration));
+    return Number.isNaN(duration) || (duration !== -1 && (duration < profile.minDuration || duration > profile.maxDuration));
 }
 
 function reject(code, message, findings, notice) {
@@ -306,7 +426,7 @@ function messageFor(entry, ctx) {
             return "prompt is " + detail.actual + " characters, above the maximum " + detail.max;
         case "seedance.duration.invalid":
             if (detail.nonInteger) return "duration must be an integer or -1, got " + quoted(detail.actual);
-            return "duration must be -1 or an integer between 4 and " + detail.max + ", got " + quoted(detail.actual);
+            return "duration must be -1 or an integer between " + detail.min + " and " + detail.max + ", got " + quoted(detail.actual);
         case "seedance.ratio.unsupported":
             return "ratio " + quoted(detail.actual) + " is not supported; allowed: " + RATIOS.join(", ");
         case "seedance.resolution.unsupported":
@@ -314,6 +434,10 @@ function messageFor(entry, ctx) {
         case "seedance.size.invalid":
             return "size " + quoted(detail.actual) + " is not a valid width x height value, for example 1280x720";
         case "seedance.reference.count":
+            if (detail.max === 0) {
+                if (detail.kind === "audio") return "reference audio is not supported; got " + detail.actual;
+                return "reference " + detail.kind + " are not supported; got " + detail.actual;
+            }
             return "too many reference " + detail.kind + ": " + detail.actual + ", maximum " + detail.max;
         case "seedance.reference.duplicate":
             return path + " repeats the reference at " + detail.first;
@@ -585,6 +709,7 @@ function validateParameters(ctx, body, profile) {
     if (duration !== null && durationInvalid(profile, duration)) {
         findings.push(finding("seedance.duration.invalid", present(body.duration) ? "duration" : "seconds", {
             actual: present(body.duration) ? body.duration : body.seconds !== undefined ? body.seconds : normalized.metadata.duration,
+            min: profile.minDuration,
             max: profile.maxDuration,
             nonInteger: Number.isNaN(duration),
         }));
@@ -752,10 +877,10 @@ function verifyRemoteImages(ctx, body) {
         if (result.ok === true) continue;
         const code = result.code === "image.unreachable" ? "seedance.media.unreachable" :
             result.code === "image.type" ? "seedance.media.type" :
-            result.code === "image.too_large" ? "seedance.media.too_large" :
-            result.code === "image.width" || result.code === "image.height" ? "seedance.media.dimension" :
-            result.code === "image.aspect_ratio" ? "seedance.media.aspect_ratio" :
-            result.code === "image.timeout" ? "seedance.media.timeout" : "seedance.media.invalid";
+                result.code === "image.too_large" ? "seedance.media.too_large" :
+                    result.code === "image.width" || result.code === "image.height" ? "seedance.media.dimension" :
+                        result.code === "image.aspect_ratio" ? "seedance.media.aspect_ratio" :
+                            result.code === "image.timeout" ? "seedance.media.timeout" : "seedance.media.invalid";
         const path = remote.paths[result.i] || "images[" + result.i + "]";
         findings.push(finding(code, path, { message: result.message }));
         if (!message && typeof result.message === "string") message = path + ": " + result.message;
@@ -767,7 +892,7 @@ function verifyRemoteImages(ctx, body) {
 function checkBody(ctx, body, verifyImages) {
     const canonical = canonicalBody(body);
     const config = configOf(ctx);
-    const profile = profileOf(requestModel(ctx));
+    const profile = profileOf(requestModel(ctx), config);
     if (!profile) return null;
 
     let problem = validateStructure(ctx, canonical);
@@ -795,4 +920,54 @@ export function ingress(ctx, req) {
 
 export function egress(ctx, req) {
     return checkBody(ctx, req.body, true) || { action: "continue" };
+}
+
+// The schema cannot express these cross-field rules, so refuse a bad save.
+export function validateConfig(config) {
+    const rows = config && Array.isArray(config.modelLimits) ? config.modelLimits : [];
+    const seen = {};
+    for (const row of rows) {
+        const model = trimmed(row && row.model);
+        if (!hasOwn(MODEL_PROFILES, model)) throw new Error("modelLimits: unknown Seedance model " + model);
+        if (seen[model]) throw new Error("modelLimits: " + model + " is listed more than once");
+        seen[model] = true;
+        const text = trimmed(row && row.resolutions).toLowerCase();
+        if (text) {
+            for (const value of text.split(",")) {
+                const resolution = trimmed(value).toLowerCase();
+                if (!RESOLUTIONS.includes(resolution)) {
+                    throw new Error("modelLimits: " + model + " has an unknown resolution " + resolution);
+                }
+            }
+        }
+        if (!enabledResolutions(row).length) throw new Error("modelLimits: " + model + " needs at least one resolution");
+        if (Number(row.minDuration) > Number(row.maxDuration)) {
+            throw new Error("modelLimits: " + model + " minimum duration must not exceed the maximum");
+        }
+        for (const field of ["maxImages", "maxVideos", "maxAudios"]) {
+            const value = Number(row[field]);
+            if (!Number.isInteger(value) || value < 0 || value > 100) {
+                throw new Error("modelLimits: " + model + " " + field + " must be a whole number from 0 to 100");
+            }
+        }
+    }
+    if (config && config.applyGlobalLimits === true) {
+        const text = trimmed(config.globalResolutions).toLowerCase();
+        for (const value of text.split(",")) {
+            const resolution = trimmed(value).toLowerCase();
+            if (resolution && !RESOLUTIONS.includes(resolution)) {
+                throw new Error("globalResolutions: unknown resolution " + resolution);
+            }
+        }
+        if (!enabledResolutions({ resolutions: text }).length) throw new Error("globalResolutions needs at least one resolution");
+        if (Number(config.globalMinDuration) > Number(config.globalMaxDuration)) {
+            throw new Error("globalMinDuration must not exceed globalMaxDuration");
+        }
+        for (const field of ["globalMaxImages", "globalMaxVideos", "globalMaxAudios"]) {
+            const value = Number(config[field]);
+            if (!Number.isInteger(value) || value < 0 || value > 100) {
+                throw new Error(field + " must be a whole number from 0 to 100");
+            }
+        }
+    }
 }

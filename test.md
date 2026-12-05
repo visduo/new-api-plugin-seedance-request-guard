@@ -15,9 +15,9 @@
 
 | Result | Count |
 | --- | --- |
-| Passed | 43 |
+| Passed | 51 |
 | Failed | 0 |
-| Total | 43 |
+| Total | 51 |
 
 ## Results
 
@@ -1716,10 +1716,350 @@ Response body:
 }
 ```
 
+## Reference image dimension checks
+
+Image verifier: `https://echostack-api.6os.net/seedance-image-verifier/verify`. The plugin reads remote image dimensions through this service and then allows or rejects the request.
+
+| ID | Case | Expected | Actual | Verdict |
+| --- | --- | --- | --- | --- |
+| R01 | Reference image 272px wide | content[1]: width 272 is below the minimum 300 | content[1]: width 272 is below the minimum 300 | pass |
+| R02 | Reference image aspect 3.00 | content[1]: aspect ratio 3.000 is above the maximum 2.50 | content[1]: aspect ratio 3.000 is above the maximum 2.50 | pass |
+| R03 | Reference image aspect 0.33 | content[1]: aspect ratio 0.333 is below the minimum 0.39 | content[1]: aspect ratio 0.333 is below the minimum 0.39 | pass |
+| R04 | Reference image is not an image | content[1]: unsupported image format | content[1]: unsupported image format | pass |
+| R05 | Reference image unreachable | content[1]: image returned HTTP 404 | content[1]: image returned HTTP 404 | pass |
+| R06 | First frame 272px wide | content[1]: width 272 is below the minimum 300 | content[1]: width 272 is below the minimum 300 | pass |
+| R07 | Reference image 300x300 boundary | accept | create task | pass |
+| R08 | Reference image 4000x4000 boundary | accept | create task | pass |
+
+### R01 Reference image 272px wide
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png`
+- Expected: rejected, `content[1]: width 272 is below the minimum 300`
+- Code: `seedance.media.dimension`
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: width 272 is below the minimum 300 (code: seedance.media.dimension)"
+  }
+}
+```
+
+### R02 Reference image aspect 3.00
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://placehold.co/3000x1000/png`
+- Expected: rejected, `content[1]: aspect ratio 3.000 is above the maximum 2.50`
+- Code: `seedance.media.aspect_ratio`
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/3000x1000/png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: aspect ratio 3.000 is above the maximum 2.50 (code: seedance.media.aspect_ratio)"
+  }
+}
+```
+
+### R03 Reference image aspect 0.33
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://placehold.co/1000x3000/png`
+- Expected: rejected, `content[1]: aspect ratio 0.333 is below the minimum 0.39`
+- Code: `seedance.media.aspect_ratio`
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/1000x3000/png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: aspect ratio 0.333 is below the minimum 0.39 (code: seedance.media.aspect_ratio)"
+  }
+}
+```
+
+### R04 Reference image is not an image
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://dummyimage.com/6000x6000/000/fff.png`
+- Expected: rejected, `content[1]: unsupported image format`
+- Code: `seedance.media.type`
+- Note: The URL returns HTML text instead of an image, so image.type is the correct verdict.
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://dummyimage.com/6000x6000/000/fff.png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: unsupported image format (code: seedance.media.type)"
+  }
+}
+```
+
+### R05 Reference image unreachable
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://example.com/definitely-not-an-image-404.png`
+- Expected: rejected, `content[1]: image returned HTTP 404`
+- Code: `seedance.media.unreachable`
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://example.com/definitely-not-an-image-404.png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: image returned HTTP 404 (code: seedance.media.unreachable)"
+  }
+}
+```
+
+### R06 First frame 272px wide
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png`
+- Expected: rejected, `content[1]: width 272 is below the minimum 300`
+- Code: `seedance.media.dimension`
+- Note: The first frame goes through the same dimension checks as a normal reference image.
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png"
+      },
+      "role": "first_frame"
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "content[1]: width 272 is below the minimum 300 (code: seedance.media.dimension)"
+  }
+}
+```
+
+### R07 Reference image 300x300 boundary
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://placehold.co/300x300/png`
+- Expected: accepted, a task is created
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/300x300/png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "id": "task_QPmJfQfxvISSJp7JcDt6gX7cUJD8npIe"
+}
+```
+
+### R08 Reference image 4000x4000 boundary
+
+- Endpoint: `POST /api/v3/contents/generations/tasks`
+- Image: `https://placehold.co/4000x4000/png`
+- Expected: accepted, a task is created
+
+Request body:
+
+```json
+{
+  "model": "ais-seedance-video-test",
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "16:9",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cat on a windowsill at sunrise"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://placehold.co/4000x4000/png"
+      }
+    }
+  ]
+}
+```
+
+Response body:
+
+```json
+{
+  "id": "task_QPmJfQfxvISSJp7JcDt6gX7cUJD8npIe"
+}
+```
+
+
 ## Conclusion
 
 - `480p` is rejected on the native task, OpenAI Video and OpenAI Responses endpoints for `ais-seedance-video-test`.
 - Resolution, size, duration, ratio, prompt, references, frames, draft tasks and image dimensions all return a specific message.
 - Image messages use the real JSON path, such as `content[1]: width 272 is below the minimum 300`.
+- Reference image dimension checks are enabled and verified: a 272px width, aspect ratios 3.00 and 0.33, a non-image, a 404 and a narrow first frame are rejected; 300x300 and 4000x4000 boundary images are accepted.
 - A non-array `content` and `callback_url` are rejected by the task plugin first; the guard rules exist but are not reached in this order.
 - Accepted requests create real tasks; the report keeps their task IDs.

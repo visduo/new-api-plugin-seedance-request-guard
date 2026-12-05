@@ -17,16 +17,22 @@ locale: zh-CN
 
 ## 模型
 
-| 模型 | 默认分辨率 | 分辨率配置项 | 最大时长 | 参考素材 |
-| --- | --- | --- | --- | --- |
-| `doubao-seedance-2-0-260128` | 480p、720p、1080p、4k | **Seedance 2.0 分辨率** | 15 秒 | 9 图、3 视频、3 音频 |
-| `doubao-seedance-2-0-fast-260128` | 480p、720p | **Seedance 2.0 fast 分辨率** | 15 秒 | 9 图、3 视频、3 音频 |
-| `doubao-seedance-2-0-mini-260615` | 480p、720p | **Seedance 2.0 mini 分辨率** | 15 秒 | 9 图、3 视频、3 音频 |
-| `doubao-seedance-2-5-260628` | 480p、720p、1080p、4k | **Seedance 2.5 分辨率** | 30 秒 | 30 图、10 视频、10 音频 |
-| `doubao-seedance-2-5-flash-261115` | 480p、720p | **Seedance 2.5 flash 分辨率** | 30 秒 | 30 图、10 视频、10 音频 |
-| `ais-seedance-video-test` | 480p、720p、1080p、4k | **Seedance test 分辨率** | 30 秒 | 30 图、10 视频、10 音频 |
+| 模型 | 默认分辨率 | 默认最大时长 | 默认参考素材 |
+| --- | --- | --- | --- |
+| `doubao-seedance-2-0-260128` | 480p、720p、1080p、4k | 15 秒 | 9 图、3 视频、3 音频 |
+| `doubao-seedance-2-0-fast-260128` | 480p、720p | 15 秒 | 9 图、3 视频、3 音频 |
+| `doubao-seedance-2-0-mini-260615` | 480p、720p | 15 秒 | 9 图、3 视频、3 音频 |
+| `doubao-seedance-2-5-260628` | 480p、720p、1080p、4k | 30 秒 | 30 图、10 视频、10 音频 |
+| `doubao-seedance-2-5-flash-261115` | 480p、720p | 30 秒 | 30 图、10 视频、10 音频 |
+| `ais-seedance-video-test` | 480p、720p、1080p、4k | 30 秒 | 30 图、10 视频、10 音频 |
 
-每个模型有独立的分辨率列表，可以只收紧 fast 或 flash，而不影响完整模型。不在表中的模型原样放行。
+不在表中的模型原样放行。分辨率列表、时长范围和参考素材数量都可以在**模型限制**中覆盖。
+
+表中的时长和参考素材数量是内置默认值。配置优先级从低到高是：内置默认值、全局默认值、单个模型限制。
+
+- 打开**使用全局默认值**后，先对所有模型套用全局分辨率、全局视频最小时长、全局视频最大时长和全局参考素材数量上限。
+- **模型限制**里的单个模型行只覆盖它自己配置的字段，其余字段继续使用全局值或内置默认值。
+- 参考素材数量上限为 `0` 表示不支持该类型。
 
 ## 校验开关
 
@@ -104,12 +110,14 @@ locale: zh-CN
 | `parameterCheck` | `true` | 结构、提示词、时长、宽高比和编辑规则 |
 | `resolutionCheck` | `true` | 按模型校验分辨率列表 |
 | `referenceCheck` | `true` | 参考地址、数量、首尾帧、草稿任务和图片校验服务 |
-| `seedance2Resolutions` | 480p、720p、1080p、4k | `doubao-seedance-2-0-260128` |
-| `seedance2FastResolutions` | 480p、720p | `doubao-seedance-2-0-fast-260128` |
-| `seedance2MiniResolutions` | 480p、720p | `doubao-seedance-2-0-mini-260615` |
-| `seedance25Resolutions` | 480p、720p、1080p、4k | `doubao-seedance-2-5-260628` |
-| `seedance25FlashResolutions` | 480p、720p | `doubao-seedance-2-5-flash-261115` |
-| `seedanceTestResolutions` | 480p、720p、1080p、4k | `ais-seedance-video-test` |
+| `applyGlobalLimits` | `false` | 对所有模型套用全局默认值 |
+| `globalResolutions` | 480p、720p、1080p、4k | 全局允许的视频分辨率 |
+| `globalMinDuration` | `4` | 全局视频最小时长 |
+| `globalMaxDuration` | `30` | 全局视频最大时长 |
+| `globalMaxImages` | `30` | 全局参考图数量上限 |
+| `globalMaxVideos` | `10` | 全局参考视频数量上限 |
+| `globalMaxAudios` | `10` | 全局参考音频数量上限 |
+| `modelLimits` | 空 | 按模型配置分辨率、时长范围和参考素材数量 |
 | `imageVerifierUrl` | 空 | 图片校验服务的 `/verify` 接口 |
 | `imageVerifierKey` | 空 | 作为 `X-Verify-Key` 发送 |
 | `verifierFailClosed` | `true` | 校验服务不可用或返回无效 JSON 时拒绝 |
