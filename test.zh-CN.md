@@ -15,9 +15,9 @@
 
 | 结果 | 数量 |
 | --- | --- |
-| 通过 | 51 |
+| 通过 | 52 |
 | 未通过 | 0 |
-| 合计 | 51 |
+| 合计 | 52 |
 
 ## 结果总表
 
@@ -34,7 +34,7 @@
 | C09 | 时长 31 秒 | `/api/v3/contents/generations/tasks` | duration must be -1 or an integer between 4 and 30, got 31 | duration must be -1 or an integer between 4 and 30, got 31 | 通过 |
 | C10 | 时长小数 | `/api/v3/contents/generations/tasks` | duration must be an integer or -1, got 5.5 | duration must be an integer or -1, got 5.5 | 通过 |
 | C11 | 时长 -1 自动 | `/api/v3/contents/generations/tasks` | 创建任务 | 创建任务 | 通过 |
-| C12 | 非法比例 2:1 | `/api/v3/contents/generations/tasks` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | 通过 |
+| C12 | 非法比例 2:1 | `/api/v3/contents/generations/tasks` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | 通过 |
 | C13 | 合法比例 9:16 | `/api/v3/contents/generations/tasks` | 创建任务 | 创建任务 | 通过 |
 | C14 | 缺少 text 项 | `/api/v3/contents/generations/tasks` | content must contain at least one non-empty text item | content must contain at least one non-empty text item | 通过 |
 | C15 | 空白 text | `/api/v3/contents/generations/tasks` | content must contain at least one non-empty text item | content must contain at least one non-empty text item | 通过 |
@@ -61,11 +61,12 @@
 | C36 | 参考图 300x300 边界 | `/api/v3/contents/generations/tasks` | 创建任务 | 创建任务 | 通过 |
 | C37 | 参考图 4000x4000 边界 | `/api/v3/contents/generations/tasks` | 创建任务 | 创建任务 | 通过 |
 | C38 | videos 端点 480p | `/v1/videos` | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | 通过 |
-| C39 | videos 端点非法比例 | `/v1/videos` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | 通过 |
+| C39 | videos 端点非法比例 | `/v1/videos` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | 通过 |
 | C40 | videos 端点 720p | `/v1/videos` | 创建任务 | 创建任务 | 通过 |
 | C41 | responses 端点 480p | `/v1/responses` | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | 通过 |
 | C42 | responses 缺少文本 | `/v1/responses` | content must contain at least one non-empty text item | content must contain at least one non-empty text item | 通过 |
 | C43 | responses 端点 720p | `/v1/responses` | 创建任务 | 创建任务 | 通过 |
+| C44 | 比例 adaptive | `/api/v3/contents/generations/tasks` | 创建任务 | 创建任务 | 通过 |
 
 ## 用例详情
 
@@ -453,7 +454,7 @@
 ### C12 非法比例 2:1
 
 - 端点：`POST /api/v3/contents/generations/tasks`
-- 预期：拒绝，`ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4`
+- 预期：拒绝，`ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive`
 - 预期错误码：`seedance.ratio.unsupported`
 - 实际：`InvalidParameter`
 - 判定：通过
@@ -481,7 +482,7 @@
 {
   "error": {
     "code": "InvalidParameter",
-    "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 (code: seedance.ratio.unsupported)"
+    "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive (code: seedance.ratio.unsupported)"
   }
 }
 ```
@@ -1521,7 +1522,7 @@
 ### C39 videos 端点非法比例
 
 - 端点：`POST /v1/videos`
-- 预期：拒绝，`ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4`
+- 预期：拒绝，`ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive`
 - 预期错误码：`seedance.ratio.unsupported`
 - 实际：`request_rejected`
 - 判定：通过
@@ -1543,7 +1544,7 @@
 ```json
 {
   "code": "request_rejected",
-  "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 (code: seedance.ratio.unsupported)",
+  "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive (code: seedance.ratio.unsupported)",
   "data": null
 }
 ```

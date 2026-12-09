@@ -75,7 +75,7 @@ locale: zh-CN
 - `resolution` 必须在对应模型配置的分辨率列表中。
 - `宽 x 高` 形式的 `size` 会映射到分辨率，再按同一列表校验。
 - `duration` 和 `seconds` 必须是 `-1`，或 4 到模型上限之间的整数。
-- `ratio` 和 `aspect_ratio` 只允许 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`。
+- `ratio` 和 `aspect_ratio` 只允许 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`adaptive`。
 - 参考图、参考视频、参考音频数量不能超过模型上限。
 
 ### 参考素材组合
@@ -132,7 +132,7 @@ locale: zh-CN
 
     duration must be -1 or an integer between 4 and 30, got 31
     resolution "2k" is not supported; allowed: 480p, 720p, 1080p, 4k
-    ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4
+    ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive
 
 参考图消息直接来自校验服务，保留实测值，例如 `images[0]: width 272 is below the minimum 300`。
 

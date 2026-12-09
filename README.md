@@ -76,7 +76,7 @@ The plugin runs on task submissions. It recognises the native task body and the 
 - `resolution` must be in the model's configured list.
 - `size` in `width x height` form is mapped to a resolution and checked against the same list.
 - `duration` and `seconds` must be `-1` or an integer from 4 to the model maximum.
-- `ratio` and `aspect_ratio` must be one of `16:9`, `9:16`, `1:1`, `21:9`, `4:3` or `3:4`.
+- `ratio` and `aspect_ratio` must be one of `16:9`, `9:16`, `1:1`, `21:9`, `4:3`, `3:4` or `adaptive`.
 - Reference image, video and audio counts must stay within the model limits.
 
 ### Reference combinations
@@ -133,7 +133,7 @@ The gateway answers HTTP 400 with error code `request_rejected` and the plugin's
 
     duration must be -1 or an integer between 4 and 30, got 31
     resolution "2k" is not supported; allowed: 480p, 720p, 1080p, 4k
-    ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4
+    ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive
 
 Reference image messages come from the verifier and keep its measured value, such as `images[0]: width 272 is below the minimum 300`.
 

@@ -178,7 +178,7 @@
       "expected": {
         "action": "reject",
         "code": "seedance.ratio.unsupported",
-        "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4",
+        "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive",
         "findings": [
           {
             "rule": "seedance.ratio.unsupported",
@@ -187,6 +187,35 @@
             "category": "seedance.ratio.unsupported"
           }
         ]
+      }
+    },
+    {
+      "name": "adaptive ratio passes",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628",
+          "config": {
+            "enforcement": "reject"
+          }
+        },
+        {
+          "body": {
+            "ratio": "adaptive",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
       }
     },
     {
@@ -357,15 +386,9 @@
       ],
       "expected": {
         "action": "reject",
-        "code": "seedance.ratio.unsupported",
-        "message": "ratio \"16:9\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4",
+        "code": "seedance.edit.invalid",
+        "message": "edit requires duration -1, got 5",
         "findings": [
-          {
-            "rule": "seedance.ratio.unsupported",
-            "path": "ratio",
-            "count": 1,
-            "category": "seedance.ratio.unsupported"
-          },
           {
             "rule": "seedance.edit.invalid",
             "path": "duration",

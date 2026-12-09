@@ -15,9 +15,9 @@
 
 | Result | Count |
 | --- | --- |
-| Passed | 51 |
+| Passed | 52 |
 | Failed | 0 |
-| Total | 51 |
+| Total | 52 |
 
 ## Results
 
@@ -34,7 +34,7 @@
 | C09 | duration 31 | `/api/v3/contents/generations/tasks` | duration must be -1 or an integer between 4 and 30, got 31 | duration must be -1 or an integer between 4 and 30, got 31 | pass |
 | C10 | duration 5.5 | `/api/v3/contents/generations/tasks` | duration must be an integer or -1, got 5.5 | duration must be an integer or -1, got 5.5 | pass |
 | C11 | duration -1 | `/api/v3/contents/generations/tasks` | create task | create task | pass |
-| C12 | ratio 2:1 | `/api/v3/contents/generations/tasks` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | pass |
+| C12 | ratio 2:1 | `/api/v3/contents/generations/tasks` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | pass |
 | C13 | ratio 9:16 | `/api/v3/contents/generations/tasks` | create task | create task | pass |
 | C14 | no text item | `/api/v3/contents/generations/tasks` | content must contain at least one non-empty text item | content must contain at least one non-empty text item | pass |
 | C15 | blank text | `/api/v3/contents/generations/tasks` | content must contain at least one non-empty text item | content must contain at least one non-empty text item | pass |
@@ -61,11 +61,12 @@
 | C36 | image 300x300 boundary | `/api/v3/contents/generations/tasks` | create task | create task | pass |
 | C37 | image 4000x4000 boundary | `/api/v3/contents/generations/tasks` | create task | create task | pass |
 | C38 | videos 480p | `/v1/videos` | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | pass |
-| C39 | videos invalid ratio | `/v1/videos` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 | pass |
+| C39 | videos invalid ratio | `/v1/videos` | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive | pass |
 | C40 | videos 720p | `/v1/videos` | create task | create task | pass |
 | C41 | responses 480p | `/v1/responses` | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | resolution "480p" is not supported; allowed: 720p, 1080p, 4k | pass |
 | C42 | responses without text | `/v1/responses` | content must contain at least one non-empty text item | content must contain at least one non-empty text item | pass |
 | C43 | responses 720p | `/v1/responses` | create task | create task | pass |
+| C44 | ratio adaptive | `/api/v3/contents/generations/tasks` | create task | create task | pass |
 
 ## Case details
 
@@ -453,7 +454,7 @@ Response body:
 ### C12 ratio 2:1
 
 - Endpoint: `POST /api/v3/contents/generations/tasks`
-- Expected: rejected, `ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4`
+- Expected: rejected, `ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive`
 - Expected code: `seedance.ratio.unsupported`
 - Actual: `InvalidParameter`
 - Verdict: pass
@@ -481,7 +482,7 @@ Response body:
 {
   "error": {
     "code": "InvalidParameter",
-    "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 (code: seedance.ratio.unsupported)"
+    "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive (code: seedance.ratio.unsupported)"
   }
 }
 ```
@@ -1521,7 +1522,7 @@ Response body:
 ### C39 videos invalid ratio
 
 - Endpoint: `POST /v1/videos`
-- Expected: rejected, `ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4`
+- Expected: rejected, `ratio "2:1" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive`
 - Expected code: `seedance.ratio.unsupported`
 - Actual: `request_rejected`
 - Verdict: pass
@@ -1543,7 +1544,7 @@ Response body:
 ```json
 {
   "code": "request_rejected",
-  "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4 (code: seedance.ratio.unsupported)",
+  "message": "ratio \"2:1\" is not supported; allowed: 16:9, 9:16, 1:1, 21:9, 4:3, 3:4, adaptive (code: seedance.ratio.unsupported)",
   "data": null
 }
 ```

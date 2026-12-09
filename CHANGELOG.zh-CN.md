@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "visduo_seedance-request-guard"
-version: "1.0.0"
+version: "1.0.1"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.0.1]
+
+### Fixed
+
+- 所有 Seedance 任务都接受 `ratio` 和 `aspect_ratio` 为 `adaptive`，不再只限于 `edit` 和 `extend` 任务。
 
 ## [1.0.0]
 

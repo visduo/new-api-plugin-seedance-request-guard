@@ -7,7 +7,7 @@ const MODEL_PROFILES = {
     "ais-seedance-video-test": { name: "ais-seedance-video-test", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
 };
 const RESOLUTIONS = ["480p", "720p", "1080p", "4k"];
-const RATIOS = ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4"];
+const RATIOS = ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "adaptive"];
 const REFERENCE_TASK_TYPES = ["auto", "reference", "edit", "extend"];
 const CONTENT_TYPES = ["text", "image_url", "video_url", "audio_url", "draft_task"];
 const MEDIA_TYPES = ["image_url", "video_url", "audio_url"];
@@ -30,7 +30,7 @@ export const meta = {
         en: "Validates Seedance video parameters and remote reference images",
         zh: "校验 Seedance 视频参数与远程参考图",
     },
-    version: "1.0.0",
+    version: "1.0.1",
     author: { name: "多栈科技" },
     website: "https://www.echostack.net/",
     configSchema: {
@@ -733,8 +733,7 @@ function validateParameters(ctx, body, profile) {
     const ratio = trimmed(body.ratio || body.aspect_ratio || normalized.metadata.ratio || normalized.metadata.aspect_ratio);
     const referenceTaskType = trimmed(body.omni_reference_task_type || normalized.metadata.omni_reference_task_type).toLowerCase();
     const adaptiveTask = referenceTaskType === "edit" || referenceTaskType === "extend";
-    if (ratio && !adaptiveTask && !RATIOS.includes(ratio)) findings.push(finding("seedance.ratio.unsupported", "ratio", { actual: ratio }));
-    if (adaptiveTask && ratio && ratio !== "adaptive") findings.push(finding("seedance.ratio.unsupported", "ratio", { actual: ratio }));
+    if (ratio && !RATIOS.includes(ratio)) findings.push(finding("seedance.ratio.unsupported", "ratio", { actual: ratio }));
 
     if (referenceTaskType) {
         if (!REFERENCE_TASK_TYPES.includes(referenceTaskType)) findings.push(finding("seedance.reference_task_type", "omni_reference_task_type", { actual: referenceTaskType }));
