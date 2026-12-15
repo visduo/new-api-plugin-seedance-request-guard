@@ -30,7 +30,7 @@ export const meta = {
         en: "Validates Seedance video parameters and remote reference images",
         zh: "校验 Seedance 视频参数与远程参考图",
     },
-    version: "1.0.1",
+    version: "1.0.2",
     author: { name: "多栈科技" },
     website: "https://www.echostack.net/",
     configSchema: {
@@ -72,8 +72,8 @@ export const meta = {
                 type: "boolean",
                 title: { en: "Reference check", zh: "参考图校验" },
                 description: {
-                    en: "Check reference URLs, duplicates, counts and frame rules; also calls the image verifier when configured",
-                    zh: "校验参考素材地址、重复、数量和首尾帧规则；配置图片服务时还会校验图片",
+                    en: "Check reference URLs, counts and frame rules; also calls the image verifier when configured",
+                    zh: "校验参考素材地址、数量和首尾帧规则；配置图片服务时还会校验图片",
                 },
                 default: true,
             },
@@ -454,8 +454,6 @@ function messageFor(entry, ctx) {
                 return "reference " + detail.kind + " are not supported; got " + detail.actual;
             }
             return "too many reference " + detail.kind + ": " + detail.actual + ", maximum " + detail.max;
-        case "seedance.reference.duplicate":
-            return path + " repeats the reference at " + detail.first;
         case "seedance.media.url_invalid":
             if (detail.inline) return path + " is an inline data: image; Seedance reference images must be URLs";
             return path + " must be an http(s) or asset:// URL";
@@ -791,14 +789,11 @@ function validateReferences(ctx, body, profile) {
         findings.push(finding("seedance.frame.image_conflict", "content", { actual: normalized.images.length + normalized.frames.length }));
     }
 
-    const seen = {};
     for (const entry of normalized.images.concat(normalized.videos, normalized.audios)) {
         if (!validMediaUrl(entry.url)) {
             findings.push(finding("seedance.media.url_invalid", entry.path, { inline: /^(?:data:|\[media:\d+\]$)/i.test(entry.url) }));
             continue;
         }
-        if (seen[entry.url]) findings.push(finding("seedance.reference.duplicate", entry.path, { first: seen[entry.url] }));
-        else seen[entry.url] = entry.path;
     }
 
     for (const draft of normalized.drafts) {

@@ -43,7 +43,7 @@ locale: zh-CN
 | --- | --- |
 | **参数校验** | 请求结构、提示词、时长、宽高比和编辑规则 |
 | **分辨率校验** | 按对应模型的分辨率列表校验请求 |
-| **参考图校验** | 参考地址、重复、数量、首尾帧、草稿任务和图片校验服务 |
+| **参考图校验** | 参考地址、数量、首尾帧、草稿任务和图片校验服务 |
 
 关闭**参考图校验**会同时跳过图片校验服务。关闭**分辨率校验**后，时长和宽高比仍由**参数校验**负责。
 
@@ -91,7 +91,6 @@ locale: zh-CN
 
 - 参考素材必须是 `http`、`https` 或 `asset://` 地址。
 - 拒绝内联 `data:` 图片，因为 Seedance 视频参考素材只接受 URL。
-- 同一参考 URL 不能重复出现。
 
 ### 远程图片尺寸
 
@@ -151,7 +150,6 @@ locale: zh-CN
 | `seedance.duration.invalid` | 时长不是 `-1` 或范围内的整数 |
 | `seedance.ratio.unsupported` | 宽高比不允许 |
 | `seedance.reference.count` | 参考图、视频或音频数量超限 |
-| `seedance.reference.duplicate` | 同一参考 URL 重复 |
 | `seedance.media.url_invalid` | 参考素材不是 HTTP(S) 或 `asset://` 地址 |
 | `seedance.frame.duplicate` | 首帧或尾帧重复 |
 | `seedance.frame.video_conflict` | 首尾帧与参考视频混用 |

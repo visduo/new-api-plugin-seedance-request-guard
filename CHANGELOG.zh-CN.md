@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "visduo_seedance-request-guard"
-version: "1.0.1"
+version: "1.0.2"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.0.2]
+
+### Changed
+
+- 允许 Seedance 请求中重复使用相同的参考 URL，不再以 `seedance.reference.duplicate` 拒绝。
 
 ## [1.0.1]
 

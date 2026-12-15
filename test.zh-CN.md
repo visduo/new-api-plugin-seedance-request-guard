@@ -44,7 +44,7 @@
 | C19 | seed 非整数 | `/api/v3/contents/generations/tasks` | seed must be an integer, got "abc" | seed must be an integer, got "abc" | 通过 |
 | C20 | watermark 非布尔 | `/api/v3/contents/generations/tasks` | watermark must be a boolean, got "true" | watermark must be a boolean, got "true" | 通过 |
 | C21 | metadata 非对象 | `/api/v3/contents/generations/tasks` | metadata must be an object, got string | metadata must be an object, got string | 通过 |
-| C22 | 重复参考图 | `/api/v3/contents/generations/tasks` | content[2] repeats the reference at content[1] | content[2] repeats the reference at content[1] | 通过 |
+| C22 | 允许重复参考图 | `/api/v3/contents/generations/tasks` | 创建任务 | 创建任务 | 通过 |
 | C23 | 内联 data 图片 | `/api/v3/contents/generations/tasks` | content[1] is an inline data: image; Seedance reference images must be URLs | content[1] is an inline data: image; Seedance reference images must be URLs | 通过 |
 | C24 | 首尾帧与参考视频冲突 | `/api/v3/contents/generations/tasks` | frame references cannot be combined with reference videos | frame references cannot be combined with reference videos | 通过 |
 | C25 | 首帧重复 | `/api/v3/contents/generations/tasks` | content[2] repeats the first_frame reference | content[2] repeats the first_frame reference | 通过 |
@@ -814,9 +814,8 @@
 ### C22 重复参考图
 
 - 端点：`POST /api/v3/contents/generations/tasks`
-- 预期：拒绝，`content[2] repeats the reference at content[1]`
-- 预期错误码：`seedance.reference.duplicate`
-- 实际：`InvalidParameter`
+- 预期：创建任务
+- 实际：创建任务
 - 判定：通过
 
 请求体：
@@ -845,17 +844,6 @@
       }
     }
   ]
-}
-```
-
-响应体：
-
-```json
-{
-  "error": {
-    "code": "InvalidParameter",
-    "message": "content[2] repeats the reference at content[1] (code: seedance.reference.duplicate)"
-  }
 }
 ```
 

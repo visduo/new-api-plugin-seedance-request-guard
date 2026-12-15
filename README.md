@@ -44,7 +44,7 @@ Three checks can be switched independently. All are on by default.
 | --- | --- |
 | **Parameter check** | Body structure, prompt, duration, aspect ratio and edit rules |
 | **Resolution check** | The requested resolution against the model's own list |
-| **Reference check** | Reference URLs, duplicates, counts, frame rules, draft tasks and the image verifier |
+| **Reference check** | Reference URLs, counts, frame rules, draft tasks and the image verifier |
 
 Turning **Reference check** off also skips the image verifier. Turning **Resolution check** off leaves duration and ratio checks under **Parameter check**.
 
@@ -92,7 +92,6 @@ The plugin runs on task submissions. It recognises the native task body and the 
 
 - A reference must be an `http` or `https` URL or an `asset://` reference.
 - Inline `data:` images are rejected, because Seedance video references are URLs.
-- The same reference URL may not appear twice.
 
 ### Remote image dimensions
 
@@ -152,7 +151,6 @@ Reference image messages come from the verifier and keep its measured value, suc
 | `seedance.duration.invalid` | The duration is not `-1` or an integer in range |
 | `seedance.ratio.unsupported` | The aspect ratio is not allowed |
 | `seedance.reference.count` | Too many reference images, videos or audio files |
-| `seedance.reference.duplicate` | The same reference URL appears twice |
 | `seedance.media.url_invalid` | A reference is not an HTTP(S) or `asset://` URL |
 | `seedance.frame.duplicate` | A frame role appears twice |
 | `seedance.frame.video_conflict` | Frame references and reference videos are mixed |

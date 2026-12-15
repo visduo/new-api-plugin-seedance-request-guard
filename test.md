@@ -44,7 +44,7 @@
 | C19 | seed not an integer | `/api/v3/contents/generations/tasks` | seed must be an integer, got "abc" | seed must be an integer, got "abc" | pass |
 | C20 | watermark not a boolean | `/api/v3/contents/generations/tasks` | watermark must be a boolean, got "true" | watermark must be a boolean, got "true" | pass |
 | C21 | metadata not an object | `/api/v3/contents/generations/tasks` | metadata must be an object, got string | metadata must be an object, got string | pass |
-| C22 | duplicate reference | `/api/v3/contents/generations/tasks` | content[2] repeats the reference at content[1] | content[2] repeats the reference at content[1] | pass |
+| C22 | duplicate reference allowed | `/api/v3/contents/generations/tasks` | create task | create task | pass |
 | C23 | inline data image | `/api/v3/contents/generations/tasks` | content[1] is an inline data: image; Seedance reference images must be URLs | content[1] is an inline data: image; Seedance reference images must be URLs | pass |
 | C24 | frame and video conflict | `/api/v3/contents/generations/tasks` | frame references cannot be combined with reference videos | frame references cannot be combined with reference videos | pass |
 | C25 | duplicate first frame | `/api/v3/contents/generations/tasks` | content[2] repeats the first_frame reference | content[2] repeats the first_frame reference | pass |
@@ -814,9 +814,8 @@ Response body:
 ### C22 duplicate reference
 
 - Endpoint: `POST /api/v3/contents/generations/tasks`
-- Expected: rejected, `content[2] repeats the reference at content[1]`
-- Expected code: `seedance.reference.duplicate`
-- Actual: `InvalidParameter`
+- Expected: create task
+- Actual: create task
 - Verdict: pass
 
 Request body:
@@ -845,17 +844,6 @@ Request body:
       }
     }
   ]
-}
-```
-
-Response body:
-
-```json
-{
-  "error": {
-    "code": "InvalidParameter",
-    "message": "content[2] repeats the reference at content[1] (code: seedance.reference.duplicate)"
-  }
 }
 ```
 
