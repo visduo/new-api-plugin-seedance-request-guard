@@ -34,7 +34,7 @@ locale: zh-CN
 
 - 打开**使用全局默认值**后，先对所有模型套用全局视频最小时长、全局视频最大时长和全局参考素材数量上限；全局分辨率只收窄，不会放宽模型本身支持的分辨率。
 - **模型限制**里的单个模型行只覆盖它自己配置的字段，其余字段继续使用全局值或内置默认值；模型行也不能放宽内置能力。
-- 如果全局与模型行的分辨率没有交集，保存会直接报错。
+- 保存不会因分辨率交集为空而失败。如果全局分辨率与模型行共同导致某个模型没有任何允许的分辨率，该模型的请求会在运行时被拒绝。
 - 参考素材数量上限为 `0` 表示不支持该类型。
 
 ## 校验开关
@@ -148,7 +148,7 @@ locale: zh-CN
 | `seedance.callback.unsupported` | 传入了 `callback_url` |
 | `seedance.seed.invalid` | `seed` 不是整数 |
 | `seedance.boolean.invalid` | 布尔字段类型错误 |
-| `seedance.resolution.unsupported` | 模型不支持该分辨率 |
+| `seedance.resolution.unsupported` | 模型不支持该分辨率，或该模型没有允许的分辨率 |
 | `seedance.size.invalid` | `size` 不是可用的 `宽 x 高` |
 | `seedance.duration.invalid` | 时长不是 `-1` 或范围内的整数 |
 | `seedance.ratio.unsupported` | 宽高比不允许 |

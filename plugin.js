@@ -34,7 +34,7 @@ export const meta = {
         en: "Validates Seedance video parameters and remote reference images",
         zh: "校验 Seedance 视频参数与远程参考图",
     },
-    version: "1.1.0",
+    version: "1.1.1",
     author: { name: "多栈科技" },
     website: "https://www.echostack.net/",
     configSchema: {
@@ -322,10 +322,10 @@ function applyLimits(profile, source) {
 }
 
 function intersectResolutions(left, right) {
-    if (!Array.isArray(left) || !left.length) return right.slice();
-    if (!Array.isArray(right) || !right.length) return left.slice();
-    return left.filter(function (value) {
-        return right.includes(value);
+    const first = Array.isArray(left) ? left : [];
+    const second = Array.isArray(right) ? right : [];
+    return first.filter(function (value) {
+        return second.includes(value);
     });
 }
 
@@ -352,14 +352,13 @@ function profileOf(model, config) {
         if (!isObject(row) || trimmed(row.model) !== model) continue;
         const merged = applyLimits(base, row);
         merged.resolutions = intersectResolutions(base.resolutions, merged.resolutions);
-        if (!merged.resolutions.length) throw new Error("modelLimits: " + model + " has no resolution allowed by both the global and per-model settings");
         return merged;
     }
     return base;
 }
 
 function resolutionsOf(config, profile) {
-    return Array.isArray(profile.resolutions) && profile.resolutions.length ? profile.resolutions : DEFAULT_RESOLUTIONS[profile.name];
+    return Array.isArray(profile.resolutions) ? profile.resolutions : DEFAULT_RESOLUTIONS[profile.name];
 }
 
 function enabledResolutions(row) {
@@ -449,6 +448,7 @@ function messageFor(entry, ctx) {
         case "seedance.ratio.unsupported":
             return "ratio " + quoted(detail.actual) + " is not supported; allowed: " + RATIOS.join(", ");
         case "seedance.resolution.unsupported":
+            if (!(detail.allowed || []).length) return "no resolution is allowed for " + detail.model;
             return "resolution " + quoted(detail.actual) + " is not supported; allowed: " + (detail.allowed || []).join(", ");
         case "seedance.size.invalid":
             return "size " + quoted(detail.actual) + " is not a valid width x height value, for example 1280x720";
@@ -761,7 +761,9 @@ function validateResolution(ctx, body, profile) {
     const size = body.size !== undefined ? body.size : normalized.metadata.size;
     const resolution = resolutionOf(requested || size);
     const allowed = resolutionsOf(config, profile);
-    if (present(requested) && !resolution) {
+    if (!allowed.length) {
+        findings.push(finding("seedance.resolution.unsupported", "resolution", { model: requestModel(ctx), allowed: allowed }));
+    } else if (present(requested) && !resolution) {
         findings.push(finding("seedance.resolution.unsupported", "resolution", { actual: requested, allowed: allowed }));
     } else if (resolution && !allowed.includes(resolution)) {
         findings.push(finding("seedance.resolution.unsupported", "resolution", { actual: resolution, allowed: allowed }));
@@ -977,12 +979,6 @@ export function validateConfig(config) {
             }
         }
         if (!enabledResolutions({ resolutions: text }).length) throw new Error("globalResolutions needs at least one resolution");
-        const globalResolutions = enabledResolutions({ resolutions: text });
-        for (const model of Object.keys(MODEL_PROFILES)) {
-            if (!intersectResolutions(DEFAULT_RESOLUTIONS[model], globalResolutions).length) {
-                throw new Error("globalResolutions: no resolution is allowed for " + model);
-            }
-        }
         if (Number(config.globalMinDuration) > Number(config.globalMaxDuration)) {
             throw new Error("globalMinDuration must not exceed globalMaxDuration");
         }

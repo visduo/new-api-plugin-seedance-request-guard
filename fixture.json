@@ -1179,40 +1179,46 @@
       }
     },
     {
-      "name": "empty resolution intersection is refused",
+      "name": "empty resolution intersection is allowed on save",
+      "hook": "validateConfig",
+      "args": [
+        {
+          "enforcement": "reject",
+          "applyGlobalLimits": true,
+          "globalResolutions": "1080p, 4k",
+          "globalMinDuration": 4,
+          "globalMaxDuration": 30,
+          "globalMaxImages": 30,
+          "globalMaxVideos": 10,
+          "globalMaxAudios": 10
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "model without allowed resolution rejects requests",
       "hook": "ingress",
       "args": [
         {
           "stage": "ingress",
           "format": "task",
-          "model": "doubao-seedance-2-0-260128",
-          "upstreamModel": "doubao-seedance-2-0-260128",
+          "model": "doubao-seedance-2-0-fast-260128",
+          "upstreamModel": "doubao-seedance-2-0-fast-260128",
           "config": {
             "enforcement": "reject",
             "applyGlobalLimits": true,
-            "globalResolutions": "720p",
+            "globalResolutions": "1080p, 4k",
             "globalMinDuration": 4,
-            "globalMaxDuration": 8,
-            "globalMaxImages": 2,
-            "globalMaxVideos": 1,
-            "globalMaxAudios": 1,
-            "modelLimits": [
-              {
-                "model": "doubao-seedance-2-0-260128",
-                "resolutions": "1080p",
-                "minDuration": 4,
-                "maxDuration": 12,
-                "maxImages": 9,
-                "maxVideos": 3,
-                "maxAudios": 3
-              }
-            ]
+            "globalMaxDuration": 15,
+            "globalMaxImages": 9,
+            "globalMaxVideos": 3,
+            "globalMaxAudios": 3
           }
         },
         {
           "body": {
-            "duration": 9,
-            "resolution": "1080p",
+            "duration": 5,
+            "resolution": "720p",
             "ratio": "16:9",
             "content": [
               {
@@ -1223,7 +1229,78 @@
           }
         }
       ],
-      "expectedError": "no resolution allowed by both the global and per-model settings"
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "no resolution is allowed for doubao-seedance-2-0-fast-260128",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "category": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "per-model row cannot restore a resolution removed by global limits",
+      "hook": "ingress",
+      "args": [
+        {
+          "stage": "ingress",
+          "format": "task",
+          "model": "doubao-seedance-2-0-fast-260128",
+          "upstreamModel": "doubao-seedance-2-0-fast-260128",
+          "config": {
+            "enforcement": "reject",
+            "applyGlobalLimits": true,
+            "globalResolutions": "1080p, 4k",
+            "globalMinDuration": 4,
+            "globalMaxDuration": 15,
+            "globalMaxImages": 9,
+            "globalMaxVideos": 3,
+            "globalMaxAudios": 3,
+            "modelLimits": [
+              {
+                "model": "doubao-seedance-2-0-fast-260128",
+                "resolutions": "480p, 720p",
+                "minDuration": 4,
+                "maxDuration": 15,
+                "maxImages": 9,
+                "maxVideos": 3,
+                "maxAudios": 3
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "duration": 5,
+            "resolution": "720p",
+            "ratio": "16:9",
+            "content": [
+              {
+                "type": "text",
+                "text": "A cat"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "seedance.resolution.unsupported",
+        "message": "no resolution is allowed for doubao-seedance-2-0-fast-260128",
+        "findings": [
+          {
+            "rule": "seedance.resolution.unsupported",
+            "category": "seedance.resolution.unsupported",
+            "path": "resolution",
+            "count": 1
+          }
+        ]
+      }
     },
     {
       "name": "global limits reject 480p when only 720p allowed",

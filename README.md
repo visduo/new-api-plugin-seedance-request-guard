@@ -35,7 +35,7 @@ The table above lists the built-in defaults. Resolutions are constraints: the ef
 
 - Turn on **Use global defaults** to apply the global minimum and maximum video duration and global reference limits to every model first. The global resolutions only narrow the model capability; they never widen it.
 - A **Model limits** row overrides only the fields it sets; the rest keep the global value or the built-in default, and it cannot widen the built-in capability.
-- Saving fails when the global and per-model resolutions have no intersection.
+- Saving never fails because of an empty resolution intersection. When the global resolutions and the per-model row leave a model with no allowed resolution, requests for that model are rejected at runtime.
 - A reference limit of `0` means that reference type is not accepted.
 
 ## Checks
@@ -149,7 +149,7 @@ Reference image messages come from the verifier and keep its measured value, suc
 | `seedance.callback.unsupported` | `callback_url` is set |
 | `seedance.seed.invalid` | `seed` is not an integer |
 | `seedance.boolean.invalid` | A boolean field has another type |
-| `seedance.resolution.unsupported` | The model does not support the resolution |
+| `seedance.resolution.unsupported` | The model does not support the resolution, or no resolution is allowed for it |
 | `seedance.size.invalid` | `size` is not a usable `width x height` value |
 | `seedance.duration.invalid` | The duration is not `-1` or an integer in range |
 | `seedance.ratio.unsupported` | The aspect ratio is not allowed |
