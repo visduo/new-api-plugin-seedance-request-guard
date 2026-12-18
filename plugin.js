@@ -4,6 +4,8 @@ const MODEL_PROFILES = {
     "doubao-seedance-2-0-mini-260615": { name: "doubao-seedance-2-0-mini-260615", minDuration: 4, maxDuration: 15, images: 9, videos: 3, audios: 3 },
     "doubao-seedance-2-5-260628": { name: "doubao-seedance-2-5-260628", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10, draftTask: true },
     "doubao-seedance-2-5-flash-261115": { name: "doubao-seedance-2-5-flash-261115", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
+    "doubao-seedance-2-6-261215": { name: "doubao-seedance-2-6-261215", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
+    "doubao-seedance-2-6-flash-261215": { name: "doubao-seedance-2-6-flash-261215", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
     "ais-seedance-video-test": { name: "ais-seedance-video-test", minDuration: 4, maxDuration: 30, images: 30, videos: 10, audios: 10 },
 };
 const RESOLUTIONS = ["480p", "720p", "1080p", "4k"];
@@ -19,6 +21,8 @@ const DEFAULT_RESOLUTIONS = {
     "doubao-seedance-2-0-mini-260615": ["480p", "720p"],
     "doubao-seedance-2-5-260628": ["480p", "720p", "1080p", "4k"],
     "doubao-seedance-2-5-flash-261115": ["480p", "720p"],
+    "doubao-seedance-2-6-261215": ["720p", "1080p", "4k"],
+    "doubao-seedance-2-6-flash-261215": ["720p", "1080p"],
     "ais-seedance-video-test": ["480p", "720p", "1080p", "4k"],
 };
 
@@ -30,7 +34,7 @@ export const meta = {
         en: "Validates Seedance video parameters and remote reference images",
         zh: "校验 Seedance 视频参数与远程参考图",
     },
-    version: "1.0.2",
+    version: "1.1.0",
     author: { name: "多栈科技" },
     website: "https://www.echostack.net/",
     configSchema: {
@@ -155,7 +159,7 @@ export const meta = {
                     zh: "每个模型的分辨率、时长范围和参考素材数量；没有配置行的模型使用内置默认值。参考素材上限为 0 表示不支持该类型",
                 },
                 default: [],
-                maxItems: 6,
+                maxItems: 8,
                 items: {
                     type: "object",
                     title: { en: "Model limit", zh: "模型限制" },
@@ -261,10 +265,10 @@ export const meta = {
     },
     samples: [
         {
-            name: { en: "Seedance 2.5 text to video", zh: "Seedance 2.5 文生视频" },
+            name: { en: "Seedance 2.6 text to video", zh: "Seedance 2.6 文生视频" },
             format: "openai_responses",
             body: {
-                model: "doubao-seedance-2-5-260628",
+                model: "doubao-seedance-2-6-261215",
                 input: "A cat on a windowsill at sunrise",
                 resolution: "1080p",
                 seconds: 5,
@@ -468,7 +472,7 @@ function messageFor(entry, ctx) {
         case "seedance.draft_task.invalid":
             return path + ".draft_task.id must be a non-empty string";
         case "seedance.reference_task_type":
-            if (detail.wrongModel) return "omni_reference_task_type is only supported by doubao-seedance-2-5-260628";
+            if (detail.wrongModel) return "omni_reference_task_type is only supported by doubao-seedance-2-5-260628 and Seedance 2.6 models";
             return "omni_reference_task_type " + quoted(detail.actual) + " is not supported; allowed: " + REFERENCE_TASK_TYPES.join(", ");
         case "seedance.edit.video_required":
             return "omni_reference_task_type " + detail.taskType + " requires a reference video";
@@ -711,6 +715,10 @@ function validateParameters(ctx, body, profile) {
     const config = configOf(ctx);
     const model = requestModel(ctx);
     const normalized = normalizeBody(body);
+    const draftMode = body.draft === true || (isObject(body.metadata) && body.metadata.draft === true);
+    if (draftMode && (model === "doubao-seedance-2-6-261215" || model === "doubao-seedance-2-6-flash-261215")) {
+        findings.push(finding("seedance.draft_task.unsupported", "draft", { model: model }));
+    }
     if (config.maxPromptChars > 0 && normalized.prompt.length > config.maxPromptChars) {
         findings.push(finding("seedance.prompt.too_long", "content", { actual: normalized.prompt.length, max: config.maxPromptChars }));
     }
@@ -735,7 +743,7 @@ function validateParameters(ctx, body, profile) {
 
     if (referenceTaskType) {
         if (!REFERENCE_TASK_TYPES.includes(referenceTaskType)) findings.push(finding("seedance.reference_task_type", "omni_reference_task_type", { actual: referenceTaskType }));
-        else if (model !== "doubao-seedance-2-5-260628") findings.push(finding("seedance.reference_task_type", "omni_reference_task_type", { wrongModel: true }));
+        else if (model !== "doubao-seedance-2-5-260628" && model !== "doubao-seedance-2-6-261215" && model !== "doubao-seedance-2-6-flash-261215") findings.push(finding("seedance.reference_task_type", "omni_reference_task_type", { wrongModel: true }));
     }
     if (adaptiveTask) {
         if (duration !== -1) findings.push(finding("seedance.edit.invalid", "duration", { field: "duration", taskType: referenceTaskType, actual: duration }));

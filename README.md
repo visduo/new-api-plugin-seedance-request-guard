@@ -12,7 +12,7 @@ Without this plugin, these problems reach the vendor and come back as `InternalS
 
 - Install this plugin under **Request plugins**.
 - Create one instance, keep it enabled, and bind it globally or to the groups that serve Seedance models.
-- Leave **Models** empty. The plugin handles the six models listed below and ignores every other model.
+- Leave **Models** empty. The plugin handles the eight models listed below and ignores every other model.
 
 The plugin needs no channel, API key or upstream address. It does not change model prices or billing.
 
@@ -25,6 +25,8 @@ The plugin needs no channel, API key or upstream address. It does not change mod
 | `doubao-seedance-2-0-mini-260615` | 480p, 720p | 15 s | 9 images, 3 videos, 3 audio |
 | `doubao-seedance-2-5-260628` | 480p, 720p, 1080p, 4k | 30 s | 30 images, 10 videos, 10 audio |
 | `doubao-seedance-2-5-flash-261115` | 480p, 720p | 30 s | 30 images, 10 videos, 10 audio |
+| `doubao-seedance-2-6-261215` | 720p, 1080p, 4k | 30 s | 30 images, 10 videos, 10 audio |
+| `doubao-seedance-2-6-flash-261215` | 720p, 1080p | 30 s | 30 images, 10 videos, 10 audio |
 | `ais-seedance-video-test` | 480p, 720p, 1080p, 4k | 30 s | 30 images, 10 videos, 10 audio |
 
 A model outside this table passes through unchanged. The resolution list, duration range and reference limits are all overridable in **Model limits**.
@@ -85,7 +87,8 @@ The plugin runs on task submissions. It recognises the native task body and the 
 - Frame references cannot be combined with reference videos.
 - A request with frame references may carry at most two images in total.
 - `draft_task` is accepted only by `doubao-seedance-2-5-260628`, and its `id` must be a non-empty string.
-- `omni_reference_task_type` accepts `auto`, `reference`, `edit` and `extend`, and only on `doubao-seedance-2-5-260628`.
+- `draft` mode is not supported by the Seedance 2.6 models.
+- `omni_reference_task_type` accepts `auto`, `reference`, `edit` and `extend`, and only on `doubao-seedance-2-5-260628` and the Seedance 2.6 models.
 - `edit` and `extend` require a reference video, `duration` `-1` and `ratio` `adaptive`.
 
 ### Reference media
@@ -99,7 +102,7 @@ When **Image verifier URL** is set, the plugin sends every remote image URL to t
 
 The verifier must accept `POST` with a JSON body of `{"urls": [...]}` and answer `{"results": [...]}`. The response item carries `i`, `ok`, and on success `width`, `height` and `ratio`; on failure it carries `code` and `message`. The plugin's own verifier service uses this contract.
 
-Width, height, aspect-ratio and byte limits belong to the verifier service, so they are configured once there and not duplicated in the plugin. The bundled service defaults to 300 to 6000 pixels per side, an aspect ratio from 0.39 to 2.50 and 30 MiB.
+Width, height, aspect-ratio and byte limits belong to the verifier service, so they are configured once there and not duplicated in the plugin. The bundled service defaults to 300 to 6000 pixels per side, an aspect ratio from 0.40 to 2.50 and 30 MiB.
 
 Leave **Image verifier URL** empty to skip dimension checks. The plugin then validates the URL form and the reference count only.
 
